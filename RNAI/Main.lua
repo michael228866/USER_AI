@@ -783,6 +783,7 @@ function AI(myid)
     BaseCoopMode=CooperativeMode or 1
     ApplyCoopMode()
     AI_Log("AI init step 0 done, AtkDis=" .. tostring(AtkDis) .. ", EnableNormalAttack=" .. tostring(EnableNormalAttack))
+    AI_Log("friends=" .. tostring(#(friends or {})) .. ", exclude friends=" .. tostring(AttackAllExclude and AttackAllExclude.friends) .. ", players=" .. tostring(AttackAllExclude and AttackAllExclude.players))
     return
   elseif InitStatus==1 then
     AI_Log("AI init step 1 start, skills=" .. tostring(#Skill))
