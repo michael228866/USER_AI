@@ -134,6 +134,26 @@ public partial class MainWindow : Window
         await InstallUpdateAsync(availableUpdate);
     }
 
+    private async void UploadLogButton_Click(object sender, RoutedEventArgs e)
+    {
+        var logPath = LogUploadService.LogPath(configPath);
+        if (!File.Exists(logPath)) { MessageBox.Show(this, "找不到 ai.log，請先進遊戲讓生命體跑一下。", "傳送日誌", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+        // The log names nearby players and who was attacked, so the player confirms each send.
+        if (MessageBox.Show(this, "會把 ai.log 傳到公會 Discord 給管理員分析。\n日誌包含附近玩家的 ID 與攻擊紀錄。\n\n要傳送嗎？", "傳送日誌",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        UploadLogButton.IsEnabled = false;
+        try
+        {
+            await LogUploadService.Upload(logPath, $"AI 日誌 · 版本 {UpdateService.CurrentVersion} · {DateTime.Now:yyyy-MM-dd HH:mm}");
+            notice = "日誌已傳送給管理員。";
+        }
+        catch (System.Net.Http.HttpRequestException ex) { notice = "操作失敗：傳送日誌失敗：" + ex.Message; }
+        catch (TaskCanceledException) { notice = "操作失敗：傳送日誌逾時，請稍後再試。"; }
+        catch (IOException ex) { notice = "操作失敗：讀取日誌失敗：" + ex.Message; }
+        finally { UploadLogButton.IsEnabled = true; }
+        RefreshHeader();
+    }
+
     private async Task InstallUpdateAsync(UpdateInfo update)
     {
         var installDir = AppContext.BaseDirectory;

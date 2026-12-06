@@ -146,9 +146,14 @@
                             <TextBlock x:Name="DirtyBadge" Foreground="#F59E0B"/>
                         </StackPanel>
                     </StackPanel>
-                    <Button x:Name="UpdateButton" Grid.Column="1" Content="檢查更新" Style="{StaticResource ModernButton}"
-                            HorizontalAlignment="Right" Padding="10,6" Click="UpdateButton_Click"
-                            ToolTip="檢查 GitHub 最新發行版"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="UploadLogButton" Content="傳送日誌" Style="{StaticResource ModernButton}"
+                                Padding="10,6" Margin="0,0,8,0" Click="UploadLogButton_Click"
+                                ToolTip="把 ai.log 傳到公會 Discord 給管理員分析"/>
+                        <Button x:Name="UpdateButton" Content="檢查更新" Style="{StaticResource ModernButton}"
+                                Padding="10,6" Click="UpdateButton_Click"
+                                ToolTip="檢查 GitHub 最新發行版"/>
+                    </StackPanel>
                     <TextBox x:Name="SearchBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernTextBox}"
                              Height="38" ToolTip="搜尋中文名稱、Lua Key 或用途" TextChanged="SearchBox_TextChanged"/>
                     <TextBlock x:Name="SearchHint" Grid.Row="1" Grid.Column="1" Text="搜尋設定或 Lua Key..." Foreground="#9CA3AF"
