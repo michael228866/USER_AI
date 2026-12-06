@@ -610,13 +610,36 @@ public partial class MainWindow : Window
         if (variable == "friends_data")
         {
             var shared = ActionButton("下載共用名單", DownloadSharedFriends);
-            shared.Margin = new Thickness(0, 10, 0, 0);
-            shared.HorizontalAlignment = HorizontalAlignment.Left;
+            var sharedRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
             shared.ToolTip = "下載公會共用好友名單並加入你的朋友列表；不會刪除你原本的朋友。";
-            body.Children.Add(shared);
+            sharedRow.Children.Add(shared);
+            var upload = ActionButton("上傳我的名單", UploadFriends);
+            upload.Margin = new Thickness(8, 0, 0, 0);
+            upload.ToolTip = "把你的朋友列表傳給管理員，確認後會加入共用好友名單。";
+            sharedRow.Children.Add(upload);
+            body.Children.Add(sharedRow);
         }
         card.Child = body;
         return card;
+    }
+
+    // Sends the saved friends list to the admin's Discord; the admin merges it into shared_friends.txt by hand.
+    private async void UploadFriends()
+    {
+        var path = Path.Combine(Path.GetDirectoryName(configPath)!, "friends_list.lua");
+        if (!File.Exists(path)) { notice = "找不到 friends_list.lua。"; RefreshHeader(); return; }
+        if (ListsDirty) { notice = "請先儲存或重新載入名單，再上傳。"; RefreshHeader(); return; }
+        var count = savedFriends?.Count ?? 0;
+        if (!Confirm($"把你的朋友列表（{count} 人）傳給管理員？\n管理員確認後會加入公會共用好友名單。")) return;
+        try
+        {
+            await LogUploadService.Upload([path], $"好友名單上傳 · {count} 人 · 版本 {UpdateService.CurrentVersion} · {DateTime.Now:yyyy-MM-dd HH:mm}");
+            notice = "名單已傳給管理員。";
+        }
+        catch (System.Net.Http.HttpRequestException ex) { notice = "操作失敗：上傳名單失敗：" + ex.Message; }
+        catch (TaskCanceledException) { notice = "操作失敗：上傳名單逾時，請稍後再試。"; }
+        catch (IOException ex) { notice = "操作失敗：讀取名單失敗：" + ex.Message; }
+        RefreshHeader();
     }
 
     // Adds the shared list to the friends list and saves it; nothing is removed,
