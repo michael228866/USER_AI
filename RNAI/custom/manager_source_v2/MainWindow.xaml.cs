@@ -138,13 +138,14 @@ public partial class MainWindow : Window
     {
         var logPath = LogUploadService.LogPath(configPath);
         if (!File.Exists(logPath)) { MessageBox.Show(this, "找不到 ai.log，請先進遊戲讓生命體跑一下。", "傳送日誌", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
-        // The log names nearby players and who was attacked, so the player confirms each send.
-        if (MessageBox.Show(this, "會把 ai.log 傳到公會 Discord 給管理員分析。\n日誌包含附近玩家的 ID 與攻擊紀錄。\n\n要傳送嗎？", "傳送日誌",
+        // The log and lists name other players, so the player confirms each send.
+        if (MessageBox.Show(this, "會把 ai.log、生命體設定、好友名單與黑名單傳到公會 Discord 給管理員分析。\n內容包含附近玩家的 ID 與攻擊紀錄。\n\n要傳送嗎？", "傳送日誌",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         UploadLogButton.IsEnabled = false;
         try
         {
-            await LogUploadService.Upload(logPath, $"AI 日誌 · 版本 {UpdateService.CurrentVersion} · {DateTime.Now:yyyy-MM-dd HH:mm}");
+            var unsaved = session.IsDirty || ListsDirty ? "（管理器有未寫入的修改，傳的是已寫入的版本）" : "";
+            await LogUploadService.Upload(LogUploadService.Files(configPath), $"AI 日誌 · 版本 {UpdateService.CurrentVersion} · {DateTime.Now:yyyy-MM-dd HH:mm}{unsaved}");
             notice = "日誌已傳送給管理員。";
         }
         catch (System.Net.Http.HttpRequestException ex) { notice = "操作失敗：傳送日誌失敗：" + ex.Message; }

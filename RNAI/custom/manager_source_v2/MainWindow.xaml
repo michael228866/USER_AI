@@ -149,7 +149,7 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="UploadLogButton" Content="傳送日誌" Style="{StaticResource ModernButton}"
                                 Padding="10,6" Margin="0,0,8,0" Click="UploadLogButton_Click"
-                                ToolTip="把 ai.log 傳到公會 Discord 給管理員分析"/>
+                                ToolTip="把 ai.log、設定與名單傳到公會 Discord 給管理員分析"/>
                         <Button x:Name="UpdateButton" Content="檢查更新" Style="{StaticResource ModernButton}"
                                 Padding="10,6" Click="UpdateButton_Click"
                                 ToolTip="檢查 GitHub 最新發行版"/>
