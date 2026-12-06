@@ -139,6 +139,8 @@ end
 local function is_attackable_player(id, myid, oid)
   if not is_player_id(id) then return false end
   if id==myid or id==oid then return false end
+  -- A dead player stays in GetActors; without this every scan picks the corpse again.
+  if safe_getv(V_MOTION,id)==MOTION_DEAD then return false end
   return not IsProtectedFriend(id)
 end
 
