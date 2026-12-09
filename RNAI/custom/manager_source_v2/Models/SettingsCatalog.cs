@@ -59,7 +59,7 @@ internal static class SettingsCatalog
         new("SentryRadius", "哨戒半徑", "哨兵點周圍的搜尋與追擊範圍。", "移動與跟隨", SettingKind.Number, 0, 100, "parameters", Unit: "格"),
         new("PlayerASPD", "攻速 ASPD", "舞步與攻擊節奏使用的攻速。", "移動與跟隨", SettingKind.Number, 1, 193, "parameters", Unit: "ASPD"),
         new("AttackTimeoutMs", "攻擊逾時", "攻擊卡住後放棄目標的時間；Lua 使用毫秒。", "戰鬥行為", SettingKind.Number, 0, 60000, "parameters", Unit: "毫秒"),
-        new("AltT_ToggleMode", "Alt+T 切換模式", "連按兩下 Alt+T 時切換到的協同作戰模式；選「不切換」就停用這個快捷鍵。", "戰鬥行為", SettingKind.Choice, 0, 4, "parameters", Choices: ["被動", "主動", "鎖定主人目標", "內掛鎖定", "不切換"]),
+        new("AltT_ToggleMode", "Alt+T 切換模式", "連按兩下 Alt+T 時切換到的協同作戰模式；選「待命」可快速切成完全不主動攻擊（怪物與玩家都不打，Alt+右鍵指定仍可攻擊），再按兩下切回；選「不切換」就停用這個快捷鍵。", "戰鬥行為", SettingKind.Choice, 0, 5, "parameters", Choices: ["被動", "主動", "鎖定主人目標", "內掛鎖定", "不切換", "待命"]),
         new("SkillMinSP", "技能最低 SP", "低於此 SP 時不自動施放技能；0 表示不限制。", "技能管理", SettingKind.Number, 0, 100000, "parameters", Unit: "SP")
         ,new("MoveDelay", "移動延遲", "兩次移動指令間的間隔。", "移動與跟隨", SettingKind.Number, 0, 60000, "parameters", Unit: "毫秒")
         ,new("AutoReturnDelay", "自動返回延遲", "Alt+右鍵移動到定點後，等多久自動回到主人身邊；0 表示不自動返回。", "移動與跟隨", SettingKind.Number, 0, 60000, "parameters", Unit: "毫秒")

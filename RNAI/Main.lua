@@ -546,7 +546,7 @@ function Hotkey(name)
 end
 
 -- Double Alt+T switches between the configured CooperativeMode and
--- AltT_ToggleMode (4 = no switching). Passive (0) uses SearchMode[1], the
+-- AltT_ToggleMode (4 = no switching, 5 = stand by). Passive (0) uses SearchMode[1], the
 -- others SearchMode[2].
 CoopToggled=CoopToggled or false
 function ApplyCoopMode()
@@ -830,6 +830,8 @@ function AI(myid)
   LastSP=sp
 
   RefreshData(myid,oid)
+  -- CooperativeMode 5 (待命, reached by double Alt+T) picks no target at all; Alt+right-click still attacks.
+  if CooperativeMode==5 then bestTarget=0 end
 
   if msg[1]==MOVE_CMD then
     if Hotkey("ALT_RightClick_Move") then
