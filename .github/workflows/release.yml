@@ -3,7 +3,7 @@ name: Build Windows manager release
 on:
   push:
     branches: [main]
-    paths-ignore: [shared_friends.txt, publish_shared_friends.bat]
+    paths-ignore: [shared_friends.txt, publish_shared_friends.bat, shared_friends_admin.ps1, shared_friends_admin.bat]
   workflow_dispatch:
 
 permissions:
