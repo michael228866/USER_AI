@@ -557,12 +557,13 @@ end
 -- StuckDetection: the AI keeps sending moves but the position does not
 -- change. After StuckEarlyWarningTime it tries a recovery move every
 -- StuckRecoveryAttemptInterval; after StuckTimeoutMs it returns true.
+ArrivalGraceMs=3000
 local StuckX,StuckY,StuckSince,StuckLastTry=nil,nil,0,0
 function CheckStuck(myid,oid,now)
   if StuckDetectionEnabled~=1 then return false end
   local x,y=SafeGetV(V_POSITION,myid)
   if not x then return false end
-  if x~=StuckX or y~=StuckY or now-LastMovePacketTick>1000
+  if x~=StuckX or y~=StuckY or now-LastMovePacketTick>1000 or now-(ArrivalTick or 0)<ArrivalGraceMs
      -- dancing next to the target moves without changing cells
      or (Target>0 and SafeRectDistance(myid,Target)<=math.max(AtkDis or 1,DanceMaxRadius or 2)) then
     StuckX,StuckY,StuckSince=x,y,now
@@ -596,7 +597,7 @@ function ChaseMove(myid,x,y,now)
   local mx,my=SafeGetV(V_POSITION,myid)
   if SmartMoveEnabled~=1 or not mx or not x or not y then MoveToDest(myid,x,y); return false end
   -- Dancing next to the target moves less than 2 cells but is not stuck.
-  if not SmartX or math.max(math.abs(mx-SmartX),math.abs(my-SmartY))>=2 or (mx==x and my==y)
+  if not SmartX or math.max(math.abs(mx-SmartX),math.abs(my-SmartY))>=2 or (mx==x and my==y) or now-(ArrivalTick or 0)<ArrivalGraceMs
      or (Target>0 and SafeRectDistance(myid,Target)<=math.max(AtkDis or 1,DanceMaxRadius or 2)) then
     SmartX,SmartY,SmartTick,SmartTries=mx,my,now,0
     MoveToDest(myid,x,y)
@@ -742,6 +743,8 @@ function AI(myid)
   if InitStatus==2 and ConfigChanged(currentTick) then InitStatus=0 end
   if InitStatus==0 then
     AI_Log("AI init step 0 start, myid=" .. tostring(myid) .. ", owner=" .. tostring(oid) .. ", isHomunculus=" .. tostring(isHomunculus))
+    -- A teleport reloads the AI and the homunculus cannot move for a moment; stuck checks wait ArrivalGraceMs.
+    ArrivalTick=currentTick
     AtkDis=SafeGetV(V_ATTACKRANGE,myid) or 1
     SetupAspdTimings() -- ← 依 ASPD 設定節奏
     InitStatus=1
