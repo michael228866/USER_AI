@@ -8,6 +8,8 @@ internal sealed record SettingDefinition(
     string Unit = "", params string[] Choices)
 {
     internal bool IsBoolean => Key == "DanceEnabled";
+    // Stored as exclude flags (1 = do not attack); the switch reads 'on = attack', so it shows the opposite of the value.
+    internal bool Inverted => Key is "players" or "homunculus" or "mercenary";
     internal bool AppliesTo(string type) => (type is "eira" or "bayeri" or "sera" or "dieter" or "eleanor") ? Key != "PlayerASPD" : (Key != "ASPD" &&
         (Key != "SkillThrottleMs" || type is "lif" or "Vanilmirth"));
     // HomCfg.lua turns dancing on for config blocks without DanceEnabled.
@@ -46,9 +48,9 @@ internal static class SettingsCatalog
         new("FollowMode", "跟隨模式", "一般跟隨：會離開你去追怪。站在主人腳下：黏在你腳邊不追怪，只打已經碰得到或在你身邊 3 格內的怪，適合怕牠亂跑引怪時用。", "移動與跟隨", SettingKind.Choice, 0, 2, "combat", Choices: ["一般跟隨", "站在主人腳下", "站在主人腳下"]),
         new("SentryMode", "哨戒模式", "開啟後 Alt+右鍵點地面設為哨兵點，守在那裡攻擊哨戒半徑內的敵人；Alt+T 取消。", "戰鬥行為", SettingKind.Toggle, 0, 1, "combat", Choices: ["關閉", "開啟"]),
 
-        new("players", "排除玩家", "1 代表不攻擊玩家；0 代表允許。", "攻擊目標與優先權", SettingKind.Toggle, 0, 1, "exclude", "AttackAllExclude", Choices: ["允許", "排除"]),
-        new("friends", "排除好友", "避免把好友清單中的對象當作目標。", "攻擊目標與優先權", SettingKind.Toggle, 0, 1, "exclude", "AttackAllExclude", Choices: ["允許", "排除"]),
-        new("homunculus", "排除敵方生命體", "排除：不打別人的生命體（包括好友的）。允許：會把別人的生命體當目標，城戰時才需要。", "攻擊目標與優先權", SettingKind.Toggle, 0, 1, "exclude", "AttackAllExclude", Choices: ["允許", "排除"]),
+        new("players", "攻擊玩家", "開：會打其他玩家（城戰用）。關：完全不打玩家（平常練功用）。好友名單裡的人不管開關都不會打，除非下面「不打好友」關掉。", "攻擊目標與優先權", SettingKind.Toggle, 0, 1, "exclude", "AttackAllExclude", Choices: ["打玩家", "不打玩家"]),
+        new("friends", "不打好友", "開：好友名單裡的人絕對不打，被他們打到也不反擊。關：好友也會被當成目標。建議一直開著。", "攻擊目標與優先權", SettingKind.Toggle, 0, 1, "exclude", "AttackAllExclude", Choices: ["會打好友", "不打好友"]),
+        new("homunculus", "攻擊別人的生命體", "開：會打別人的生命體（城戰用，注意好友的生命體也會被打）。關：不打任何別人的生命體。", "攻擊目標與優先權", SettingKind.Toggle, 0, 1, "exclude", "AttackAllExclude", Choices: ["打生命體", "不打生命體"]),
         new("plants", "植物處理", "攻擊植物：連植物、菇類都打。排除植物：全部不打。排除苗娃：只有苗娃不打，其他植物照打。", "攻擊目標與優先權", SettingKind.Choice, 0, 2, "exclude", "AttackAllExclude", Choices: ["攻擊植物", "排除植物", "排除苗娃"]),
         new("emperium", "華麗金屬", "城戰的華麗金屬。不攻擊：完全不打；最高優先：看到就優先打。", "攻擊目標與優先權", SettingKind.Choice, 0, 1, "exclude", "AttackAllExclude", Choices: ["不攻擊", "最高優先"]),
         new("priorityTargets", "副本特殊目標", "使用優先權重：副本裡特定的怪（清單在 HomCfg.lua）會優先打。不需要就關閉。", "攻擊目標與優先權", SettingKind.Choice, 0, 1, "exclude", "AttackAllExclude", Choices: ["使用優先權重", "關閉"]),
@@ -71,7 +73,7 @@ internal static class SettingsCatalog
         ,new("AutoBlacklist", "自動黑名單", "玩家攻擊主人或生命體時自動加入黑名單（最多 10 筆）。", "黑白名單", SettingKind.Toggle, 0, 1, "combat", Choices: ["關閉", "開啟"])
         ,new("BlacklistPriority", "黑名單優先", "黑名單上的玩家或怪物種類優先攻擊。", "黑白名單", SettingKind.Toggle, 0, 1, "combat", Choices: ["關閉", "開啟"])
         ,new("BlacklistOnly", "僅攻擊黑名單", "只攻擊黑名單上的對象（反擊不受限）。", "黑白名單", SettingKind.Toggle, 0, 1, "combat", Choices: ["關閉", "開啟"])
-        ,new("mercenary", "排除傭兵", "排除：不打別人的傭兵。允許：會把別人的傭兵當目標。", "攻擊目標與優先權", SettingKind.Toggle, 0, 1, "exclude", "AttackAllExclude", Choices: ["允許", "排除"])
+        ,new("mercenary", "攻擊別人的傭兵", "開：會打別人的傭兵。關：不打別人的傭兵。", "攻擊目標與優先權", SettingKind.Toggle, 0, 1, "exclude", "AttackAllExclude", Choices: ["打傭兵", "不打傭兵"])
         ,new("ALT_RightClick_Move", "Alt 右鍵移動", "開啟後 Alt+右鍵點地面，生命體會走過去待著（開哨戒模式時則設為哨兵點）。", "進階設定", SettingKind.Toggle, 0, 1, "hotkeys", "HotkeySettings", Choices: ["關閉", "開啟"])
         ,new("ALT_RightClick_FirstPoint", "框選加朋友", "Alt+右鍵點第一個角、Alt+Shift+右鍵點第二個角，把範圍內的玩家加為朋友。", "進階設定", SettingKind.Toggle, 0, 1, "hotkeys", "HotkeySettings", Choices: ["關閉", "開啟"])
         ,new("ALT_SHIFT_FullView_FirstPoint", "全視野加朋友", "Alt+Shift+右鍵在空地點一下，把畫面內所有玩家加為朋友。", "進階設定", SettingKind.Toggle, 0, 1, "hotkeys", "HotkeySettings", Choices: ["關閉", "開啟"])

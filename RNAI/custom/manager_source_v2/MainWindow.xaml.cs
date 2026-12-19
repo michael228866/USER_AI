@@ -921,15 +921,16 @@ public partial class MainWindow : Window
         var value = session.Values[field.Key];
         if (field.Kind == SettingKind.Toggle)
         {
-            var label = new TextBlock { Text = field.DisplayValue(value), Foreground = value == 1 ? Success : Muted,
+            var onValue = field.Inverted ? 0 : 1;
+            var label = new TextBlock { Text = field.DisplayValue(value), Foreground = value == onValue ? Success : Muted,
                 VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0), MinWidth = 40 };
-            var toggle = new CheckBox { Style = (Style)FindResource("ToggleStyle"), IsChecked = value == 1 };
+            var toggle = new CheckBox { Style = (Style)FindResource("ToggleStyle"), IsChecked = value == onValue };
             toggle.Click += (_, _) =>
             {
-                var next = toggle.IsChecked == true ? 1 : 0;
+                var next = toggle.IsChecked == true ? onValue : 1 - onValue;
                 session.Set(field.Key, next);
                 label.Text = field.DisplayValue(next);
-                label.Foreground = next == 1 ? Success : Muted;
+                label.Foreground = next == onValue ? Success : Muted;
                 UpdateState();
             };
             editor.Children.Add(label);

@@ -176,6 +176,8 @@ internal static class SelfTests
             Check(SettingsCatalog.Find("priorityTargets").DisplayValue(0) == "使用優先權重" &&
                   SettingsCatalog.Find("priorityTargets").DisplayValue(1) == "關閉", "副本特殊目標選項文字");
             Check(SettingsCatalog.Find("SkillThrottleMs").DisplayValue(110) == "0.11 秒", "技能節流以秒顯示");
+            Check(SettingsCatalog.Find("players").Inverted && SettingsCatalog.Find("players").DisplayValue(0) == "打玩家" &&
+                  !SettingsCatalog.Find("friends").Inverted && SettingsCatalog.Find("friends").DisplayValue(1) == "不打好友", "玩家開關開＝打玩家，設定檔仍存排除旗標");
 
             foreach (var variant in new[]
             {
