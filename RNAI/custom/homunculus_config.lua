@@ -13,6 +13,7 @@ AI_WOE_PLAYER_SCAN_ENABLED = 1
 HomConfig = {
   lif = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 3,
     FollowMode = 0,
     MoveDelay = 150,
@@ -158,6 +159,7 @@ HomConfig = {
 
   amistr = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 3,
     FollowMode = 0,
     MoveDelay = 150,
@@ -274,6 +276,7 @@ HomConfig = {
 
   filir = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 3,
     FollowMode = 0,
     MoveDelay = 150,
@@ -407,6 +410,7 @@ HomConfig = {
 
   Vanilmirth = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 1,
     FollowMode = 0,
     MoveDelay = 200,
@@ -539,6 +543,7 @@ HomConfig = {
   -- 生命體 S：獨立設定；S 技能預設不自動施放。
   eira = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 3,
     FollowMode = 0,
     MoveDelay = 150,
@@ -669,6 +674,7 @@ HomConfig = {
   },
   bayeri = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 3,
     FollowMode = 0,
     MoveDelay = 150,
@@ -799,6 +805,7 @@ HomConfig = {
   },
   sera = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 1,
     FollowMode = 0,
     MoveDelay = 200,
@@ -930,6 +937,7 @@ HomConfig = {
   },
   dieter = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 3,
     FollowMode = 0,
     MoveDelay = 150,
@@ -1060,6 +1068,7 @@ HomConfig = {
   },
   eleanor = {
     SkillOnlyMode = 0,
+    DanceAlternate = 0,
     FollowDis = 3,
     FollowMode = 0,
     MoveDelay = 150,

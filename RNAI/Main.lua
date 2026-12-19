@@ -35,6 +35,7 @@ AILoadTick=nil
 DanceEnabled  = (DanceEnabled ~= false)
 -- SkillOnlyMode 1: no normal attack or dancing; stay at skill range and cast.
 SkillOnlyMode = SkillOnlyMode or 0
+DanceAlternate = DanceAlternate or 0
 ASPD          = ASPD or 190
 DancePhase    = DancePhase or 0.46
 DanceKeepRange= DanceKeepRange or 1
@@ -503,6 +504,19 @@ local function DoHopDance(myid, enemy)
   if not bx or not by then return false end
   local nx,ny = GetDanceCell(bx,by,enemy)
   if not nx or not ny then return false end
+  if DanceAlternate==1 then
+    -- One step per interval between the base cell and a side cell, attacking from each;
+    -- no instant step back, so the server sees every move and half the packets.
+    -- The two cells are fixed per target; they move only when the target leaves keepR of the base.
+    if DanceBaseTarget~=enemy or math.max(math.abs(DanceBaseX-ex),math.abs(DanceBaseY-ey))~=keepR then
+      DanceBaseTarget,DanceBaseX,DanceBaseY,DanceSideX,DanceSideY = enemy,bx,by,nx,ny
+    end
+    local mx,my = SafeGetV(V_POSITION, myid)
+    local tx,ty = DanceSideX,DanceSideY
+    if mx~=DanceBaseX or my~=DanceBaseY then tx,ty = DanceBaseX,DanceBaseY end
+    if not SafeMove(myid, tx, ty) then return false end
+    return SafeAttack(myid, enemy)
+  end
   -- One hop (out, attack, back) per move interval; the step back is part of
   -- the hop, so it bypasses the SafeMove rate limit.
   if not SafeMove(myid, nx, ny) then return false end
