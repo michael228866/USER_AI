@@ -278,6 +278,7 @@ end
 -- motion is shorter than the attack delay and dancing interrupts it; skill
 -- range counts only while skills are actually being cast.
 TargetSkipUntil = TargetSkipUntil or {}
+TargetSkipCount = TargetSkipCount or {}
 local ChaseTarget,ChaseBestDis,ChaseProgressTick,ChaseRange=0,999,0,1
 
 local function ChaseTimedOut(myid,target,now)
@@ -304,9 +305,15 @@ local function SkipUnreachableTarget(target,now)
   for id,untilTick in pairs(TargetSkipUntil) do
     if untilTick<=now then TargetSkipUntil[id]=nil end
   end
-  TargetSkipUntil[target]=now+(TemporarySkipDuration or 10000)
+  -- A monster behind a wall fails again every time its skip ends, so each repeat doubles the skip (max 8x).
+  for id in pairs(TargetSkipCount) do
+    if not Mobs[id] then TargetSkipCount[id]=nil end
+  end
+  TargetSkipCount[target]=math.min((TargetSkipCount[target] or 0)+1,4)
+  local skip=math.floor((TemporarySkipDuration or 10000)*2^(TargetSkipCount[target]-1))
+  TargetSkipUntil[target]=now+skip
   ChaseTarget=0
-  AI_Log("target " .. tostring(target) .. " unreachable, skip " .. tostring(TemporarySkipDuration or 10000) .. "ms")
+  AI_Log("target " .. tostring(target) .. " unreachable, skip " .. tostring(skip) .. "ms")
 end
 
 local function SafeAttack(myid,target)
