@@ -105,7 +105,9 @@ function loadFriendsFromFile()
     local content = file:read("*all")
     file:close()
 
-    if not content then
+    -- Another game window may be rewriting the file; a half-written copy (no closing brace)
+    -- must not replace the list, so keep the current one and let the sync retry.
+    if not content or not content:find("friends_data%s*=%s*{.-}") then
         return false
     end
 
@@ -279,9 +281,15 @@ end
 
 -- 初始化朋友管理系統
 local loaded = loadFriendsFromFile()
+-- Create the file only when it is missing: a failed read usually means another window is
+-- writing it, and saving the empty list then would wipe it for every window.
+local function fileMissing(path)
+    local f, err = io.open(path, "r")
+    if f then f:close() return false end
+    return err ~= nil and err:find("No such file") ~= nil
+end
 if not loaded then
-    -- 如果無法載入，創建空的朋友列表文件
-    saveFriendsToFile()
+    if fileMissing(friendsFilePath) then saveFriendsToFile() end
     -- TraceAI("初始化空的朋友管理系統")
 else
     -- 載入成功，不需要立即重新寫入文件

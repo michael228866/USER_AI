@@ -135,7 +135,9 @@ function loadEnemiesFromFile()
     local content = file:read("*all")
     file:close()
 
-    if not content then
+    -- Another game window may be rewriting the file; a half-written copy (no closing brace)
+    -- must not replace the list, so keep the current one and let the sync retry.
+    if not content or not content:find("enemies_data%s*=%s*{.-}") then
         return false
     end
 
@@ -366,10 +368,14 @@ end
 
 -- 初始化黑名單管理系統
 local loaded = loadEnemiesFromFile()
+-- Create the file only when it is missing (see friends.lua).
+local function fileMissing(path)
+    local f, err = io.open(path, "r")
+    if f then f:close() return false end
+    return err ~= nil and err:find("No such file") ~= nil
+end
 if not loaded then
-    -- 如果無法載入，創建空的黑名單文件
-    saveEnemiesToFile()
-    TraceAI("【黑名單】初始化空的黑名單系統")
+    if fileMissing(enemiesFilePath) then saveEnemiesToFile() end
 else
     -- 載入成功，執行去重清理
     cleanupDuplicateEnemies()
