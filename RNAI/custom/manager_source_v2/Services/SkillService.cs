@@ -39,6 +39,17 @@ internal static class SkillService
     }
 
     // Area skills: cast only when at least this many monsters stand within 2 cells of the target (0 or 1 = always).
+    // Must match SkillAoeRadius in Main.lua (rAthena re/skill_db.yml); null = single-target skill.
+    internal static int? AoeRadius(int id, int level) => id switch
+    {
+        8020 or 8041 => 3,
+        8043 => 1,
+        8217 => 2,
+        8025 => Math.Min((Math.Max(level, 1) - 1) / 3 + 1, 4),
+        8034 => (Math.Max(level, 1) - 1) / 4 + 1,
+        _ => null
+    };
+
     internal static void SaveMinMobs(string path, string type, int index, int id, int level, int minMobs)
     {
         if (minMobs is < 0 or > 20) throw new ArgumentOutOfRangeException(nameof(minMobs));

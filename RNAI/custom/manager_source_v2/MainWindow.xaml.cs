@@ -747,12 +747,12 @@ public partial class MainWindow : Window
                 });
                 save.Margin = new Thickness(10, 0, 0, 0);
                 row.Children.Add(save);
-                if (skill.Id != 0 && skill.Target == 0)
+                if (skill.Target == 0 && SkillService.AoeRadius(skill.Id, skill.Level) is int aoe)
                 {
-                    row.Children.Add(new TextBlock { Text = "目標周圍", Foreground = Muted,
+                    row.Children.Add(new TextBlock { Text = $"範圍 {aoe * 2 + 1}x{aoe * 2 + 1}，目標周圍", Foreground = Muted,
                         VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 7, 0) });
                     var mobsInput = new TextBox { Text = skill.MinMobs.ToString(CultureInfo.InvariantCulture), Width = 55,
-                        Style = (Style)FindResource("ModernTextBox"), ToolTip = "範圍技用：目標附近 2 格內至少幾隻怪才放（含目標）；0 或 1 表示一隻也放" };
+                        Style = (Style)FindResource("ModernTextBox"), ToolTip = $"範圍技用：目標附近 {aoe} 格內至少幾隻怪才放（含目標）；0 或 1 表示一隻也放" };
                     row.Children.Add(mobsInput);
                     row.Children.Add(new TextBlock { Text = "隻以上才放", Foreground = Muted,
                         VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(7, 0, 0, 0) });

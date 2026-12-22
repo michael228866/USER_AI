@@ -232,6 +232,7 @@ internal static class SelfTests
                 Check(SkillService.Read(LuaConfigService.Open(config).Text, type.Key)[skill.Index].MinMobs == 3, type.Key + " 技能最少怪數寫入");
                 SkillService.SaveMinMobs(config, type.Key, skill.Index, skill.Id, skill.Level, 2);
                 Check(SkillService.Read(LuaConfigService.Open(config).Text, type.Key)[skill.Index].MinMobs == 2, type.Key + " 技能最少怪數改寫");
+                Check(SkillService.AoeRadius(8025, 10) == 4 && SkillService.AoeRadius(8034, 9) == 3 && SkillService.AoeRadius(8019, 5) == null, "範圍技半徑表");
                 if (skill.Id > 0)
                 {
                     var levelBefore = LuaConfigService.Open(config);

@@ -666,6 +666,19 @@ end
 
 -- Farthest enabled attack skill, so standing there waiting for a cooldown does
 -- not count as a stalled chase.
+-- Splash radius in cells (rAthena re/skill_db.yml); nil = single-target skill, minMobs ignored.
+-- 8020 Poison Mist / 8041 Lava Slide 7x7, 8043 Volcanic Ash 3x3, 8025 Xeno Slasher and
+-- 8034 Holy Pole grow with level, 8217 Brandish Spear 5x5.
+function SkillAoeRadius(id,lv)
+  lv=lv or 1
+  if id==8020 or id==8041 then return 3 end
+  if id==8043 then return 1 end
+  if id==8217 then return 2 end
+  if id==8025 then return math.min(math.floor((lv-1)/3)+1,4) end
+  if id==8034 then return math.floor((lv-1)/4)+1 end
+  return nil
+end
+
 -- Monsters (not players) within r cells of target, the target included; area skills use it
 -- through the per-skill minMobs field.
 function MobsNearTarget(target,r)
@@ -705,7 +718,7 @@ function autoUseSkill(myId, ownerId, mobId, excludeWhen)
   local usedFlag = false
   for i, sk in ipairs(Skill) do
     if IsSkillAutoEnabled(sk) and not (sk.id==0 and SkillOnlyMode==1) and sk.when ~= excludeWhen and t - sk.stemp >= sk.delay and sk.sp[1] <= sp and sp <= sk.sp[2] and
-       ((sk.minMobs or 0)<=1 or sk.target~=0 or MobsNearTarget(targets[0],sk.aoeR or 2)>=sk.minMobs) and
+       ((sk.minMobs or 0)<=1 or sk.target~=0 or not (sk.aoeR or SkillAoeRadius(sk.id,sk.lv)) or MobsNearTarget(targets[0],sk.aoeR or SkillAoeRadius(sk.id,sk.lv))>=sk.minMobs) and
        nOwnerEnemy >= sk.nOwnerEnemy and nMyEnemy >= sk.nMyEnemy and nRangeEnemy >= sk.nRangeEnemy and
        CanUseSkillOnTarget(sk, targets[sk.target]) and CanAutoCastBySP(sk,currentSP) then
       if usedFlag==false and r[sk.target] <= sk.range then
