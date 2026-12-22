@@ -747,6 +747,28 @@ public partial class MainWindow : Window
                 });
                 save.Margin = new Thickness(10, 0, 0, 0);
                 row.Children.Add(save);
+                if (skill.Id != 0 && skill.Target == 0)
+                {
+                    row.Children.Add(new TextBlock { Text = "目標周圍", Foreground = Muted,
+                        VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 7, 0) });
+                    var mobsInput = new TextBox { Text = skill.MinMobs.ToString(CultureInfo.InvariantCulture), Width = 55,
+                        Style = (Style)FindResource("ModernTextBox"), ToolTip = "範圍技用：目標附近 2 格內至少幾隻怪才放（含目標）；0 或 1 表示一隻也放" };
+                    row.Children.Add(mobsInput);
+                    row.Children.Add(new TextBlock { Text = "隻以上才放", Foreground = Muted,
+                        VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(7, 0, 0, 0) });
+                    var saveMobs = ActionButton("更新", () =>
+                    {
+                        if (!int.TryParse(mobsInput.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var mobs) || mobs is < 0 or > 20)
+                        { notice = "怪物數量需為 0–20。"; RefreshHeader(); return; }
+                        if (session.IsDirty) { notice = "請先儲存或重設其他 Lua 設定，再更新技能。"; RefreshHeader(); return; }
+                        try { SkillService.SaveMinMobs(configPath, session.Type, skill.Index, skill.Id, skill.Level, mobs);
+                            session.ReloadFromDisk(); notice = mobs <= 1 ? $"技能 {skill.Id} 改為一隻也放。" : $"技能 {skill.Id} 改為目標周圍 {mobs} 隻以上才放。";
+                            RefreshHeader(); RenderPage(); }
+                        catch (Exception ex) { ShowError(ex); }
+                    });
+                    saveMobs.Margin = new Thickness(10, 0, 0, 0);
+                    row.Children.Add(saveMobs);
+                }
                 card.Child = row;
                 PageStack.Children.Add(card);
             }

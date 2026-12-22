@@ -666,6 +666,21 @@ end
 
 -- Farthest enabled attack skill, so standing there waiting for a cooldown does
 -- not count as a stalled chase.
+-- Monsters (not players) within r cells of target, the target included; area skills use it
+-- through the per-skill minMobs field.
+function MobsNearTarget(target,r)
+  local tx,ty=SafeGetV(V_POSITION,target)
+  if not tx then return 0 end
+  local n=0
+  for id,m in pairs(Mobs) do
+    if not m[6] and m[4]~=-1 then
+      local x,y=SafeGetV(V_POSITION,id)
+      if x and math.max(math.abs(x-tx),math.abs(y-ty))<=r then n=n+1 end
+    end
+  end
+  return n
+end
+
 function SkillOnlyRange()
   local r=AtkDis or 1
   for _,sk in ipairs(Skill or {}) do
@@ -690,6 +705,7 @@ function autoUseSkill(myId, ownerId, mobId, excludeWhen)
   local usedFlag = false
   for i, sk in ipairs(Skill) do
     if IsSkillAutoEnabled(sk) and not (sk.id==0 and SkillOnlyMode==1) and sk.when ~= excludeWhen and t - sk.stemp >= sk.delay and sk.sp[1] <= sp and sp <= sk.sp[2] and
+       ((sk.minMobs or 0)<=1 or sk.target~=0 or MobsNearTarget(targets[0],sk.aoeR or 2)>=sk.minMobs) and
        nOwnerEnemy >= sk.nOwnerEnemy and nMyEnemy >= sk.nMyEnemy and nRangeEnemy >= sk.nRangeEnemy and
        CanUseSkillOnTarget(sk, targets[sk.target]) and CanAutoCastBySP(sk,currentSP) then
       if usedFlag==false and r[sk.target] <= sk.range then

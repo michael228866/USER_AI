@@ -228,6 +228,10 @@ internal static class SelfTests
                         type.Key + " 技能寫入不影響 " + other.Key);
                 CheckThrows<ArgumentOutOfRangeException>(() => SkillService.SaveDelay(config, type.Key, skill.Index, skill.Id, skill.Level, -1),
                     type.Key + " 無效技能延遲拒絕");
+                SkillService.SaveMinMobs(config, type.Key, skill.Index, skill.Id, skill.Level, 3);
+                Check(SkillService.Read(LuaConfigService.Open(config).Text, type.Key)[skill.Index].MinMobs == 3, type.Key + " 技能最少怪數寫入");
+                SkillService.SaveMinMobs(config, type.Key, skill.Index, skill.Id, skill.Level, 2);
+                Check(SkillService.Read(LuaConfigService.Open(config).Text, type.Key)[skill.Index].MinMobs == 2, type.Key + " 技能最少怪數改寫");
                 if (skill.Id > 0)
                 {
                     var levelBefore = LuaConfigService.Open(config);

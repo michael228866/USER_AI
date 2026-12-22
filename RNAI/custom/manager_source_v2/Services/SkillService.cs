@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace HomunculusManager.Services;
 
-internal sealed record SkillEntry(int Id, int Level, int Delay, int Index);
+internal sealed record SkillEntry(int Id, int Level, int Delay, int Index, int Target = 0, int MinMobs = 0);
 
 internal static class SkillService
 {
@@ -20,7 +20,8 @@ internal static class SkillService
     {
         var entries = Ranges(text, type);
         return entries.Select((range, index) => new SkillEntry(
-            Required(text, range, "id"), Required(text, range, "lv"), Required(text, range, "delay"), index)).ToArray();
+            Required(text, range, "id"), Required(text, range, "lv"), Required(text, range, "delay"), index,
+            Optional(text, range, "target") ?? 0, Optional(text, range, "minMobs") ?? 0)).ToArray();
     }
 
     internal static void SaveDelay(string path, string type, int index, int id, int level, int delay)
@@ -34,6 +35,32 @@ internal static class SkillService
         var field = FindField(original.Text, ranges[index], "delay");
         if (field.Value == delay) return;
         var updated = original.Text[..field.Start] + delay + original.Text[(field.Start + field.Length)..];
+        ListService.AtomicWrite(path, original, updated);
+    }
+
+    // Area skills: cast only when at least this many monsters stand within 2 cells of the target (0 or 1 = always).
+    internal static void SaveMinMobs(string path, string type, int index, int id, int level, int minMobs)
+    {
+        if (minMobs is < 0 or > 20) throw new ArgumentOutOfRangeException(nameof(minMobs));
+        var original = LuaConfigService.Open(path);
+        var ranges = Ranges(original.Text, type);
+        if (index < 0 || index >= ranges.Count || Required(original.Text, ranges[index], "id") != id ||
+            Required(original.Text, ranges[index], "lv") != level)
+            throw new IOException("技能順序或內容已改變，請重新載入。 ");
+        string updated;
+        if (Optional(original.Text, ranges[index], "minMobs") is { } current)
+        {
+            if (current == minMobs) return;
+            var field = FindField(original.Text, ranges[index], "minMobs");
+            updated = original.Text[..field.Start] + minMobs + original.Text[(field.Start + field.Length)..];
+        }
+        else
+        {
+            if (minMobs == 0) return;
+            var delay = FindField(original.Text, ranges[index], "delay");
+            var at = delay.Start + delay.Length;
+            updated = original.Text[..at] + ", minMobs=" + minMobs + original.Text[at..];
+        }
         ListService.AtomicWrite(path, original, updated);
     }
 
@@ -153,6 +180,14 @@ internal static class SkillService
 
     private static int Required(string text, (int Start, int End) range, string key)
         => FindField(text, range, key).Value;
+
+    private static int? Optional(string text, (int Start, int End) range, string key)
+    {
+        var pattern = @"\b" + Regex.Escape(key) + @"\s*=\s*\d+\b";
+        var found = Regex.Matches(text[range.Start..range.End], pattern).Cast<Match>()
+            .Any(x => LuaConfigService.GetBraceDepth(text, range.Start, range.Start + x.Index) == 0);
+        return found ? FindField(text, range, key).Value : null;
+    }
 
     private static (int Start, int Length, int Value) FindField(string text, (int Start, int End) range, string key)
     {
