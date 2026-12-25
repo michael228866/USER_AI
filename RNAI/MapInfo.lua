@@ -268,6 +268,8 @@ local function monster_score(v,t,myid,oid,otar,mtar,d1,d2,radius)
   end
 
   score=score+blacklist_bonus(v[1])
+  -- Rescue: above the owner's own target and every priority list, below emperium and MVP.
+  if v[2]==oid then score=score+20000 end
   if counter and score<0 then score=0 end
   if score<0 then return -1 end
 
@@ -472,7 +474,9 @@ function RefreshData(myid,oid) --更新戰場情報
     end
 
     -- 暫時跳過打不到的目標（例如隔牆），由 Main.lua 的追擊逾時判定
-    if TargetSkipUntil and (TargetSkipUntil[v[1]] or 0)>t then score=-1 end
+    -- 貼在主人身邊打主人的怪一定走得到，不跳過
+    local hittingOwner=v[2]==oid and d1<=2
+    if TargetSkipUntil and (TargetSkipUntil[v[1]] or 0)>t and not hittingOwner then score=-1 end
 
     Mobs[i][5]=score
     if(score>max_score)then
