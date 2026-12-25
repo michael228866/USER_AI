@@ -901,7 +901,7 @@ public partial class MainWindow : Window
         left.Children.Add(new TextBlock { Text = field.Description, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 0) });
         left.Children.Add(new TextBlock
         {
-            Text = $"{field.Key}  ·  範圍 {field.Min / (decimal)field.UiScale:0.###}–{field.Max / (decimal)field.UiScale:0.###}{(field.Unit.Length > 0 ? " " + field.Unit : "")}",
+            Text = $"{field.Key}  ·  範圍 {field.Min / (decimal)field.Scale:0.###}–{field.Max / (decimal)field.Scale:0.###}{(field.Unit.Length > 0 ? " " + field.Unit : "")}",
             FontSize = 11, Foreground = Brush("#6B7280"), Margin = new Thickness(0, 8, 0, 0), TextWrapping = TextWrapping.Wrap
         });
         var changed = new TextBlock { Foreground = Warning, FontSize = 11, Margin = new Thickness(0, 5, 0, 0) };
@@ -980,23 +980,23 @@ public partial class MainWindow : Window
         {
             var input = new TextBox
             {
-                Width = 100, Text = (value / (decimal)field.UiScale).ToString(CultureInfo.InvariantCulture), TextAlignment = TextAlignment.Right,
-                Style = (Style)FindResource("ModernTextBox"), ToolTip = $"允許範圍 {field.Min / (decimal)field.UiScale:0.###}–{field.Max / (decimal)field.UiScale:0.###}"
+                Width = 100, Text = (value / (decimal)field.Scale).ToString(CultureInfo.InvariantCulture), TextAlignment = TextAlignment.Right,
+                Style = (Style)FindResource("ModernTextBox"), ToolTip = $"允許範圍 {field.Min / (decimal)field.Scale:0.###}–{field.Max / (decimal)field.Scale:0.###}"
             };
             var adjusting = false;
             void CommitText(bool revertInvalid)
             {
                 if (adjusting) return;
                 var validNumber = decimal.TryParse(input.Text, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed);
-                var scaled = validNumber ? parsed * field.UiScale : -1;
+                var scaled = validNumber ? parsed * field.Scale : -1;
                 if (!validNumber || scaled != decimal.Truncate(scaled) || scaled < field.Min || scaled > field.Max)
                 {
                     input.BorderBrush = Brush("#EF4444");
                     if (revertInvalid)
                     {
-                        notice = $"{field.Name} 需介於 {field.Min / (decimal)field.UiScale:0.###}–{field.Max / (decimal)field.UiScale:0.###}{field.Unit}。原值已保留。";
+                        notice = $"{field.Name} 需介於 {field.Min / (decimal)field.Scale:0.###}–{field.Max / (decimal)field.Scale:0.###}{field.Unit}。原值已保留。";
                         adjusting = true;
-                        input.Text = (session.Values[field.Key] / (decimal)field.UiScale).ToString(CultureInfo.InvariantCulture);
+                        input.Text = (session.Values[field.Key] / (decimal)field.Scale).ToString(CultureInfo.InvariantCulture);
                         adjusting = false;
                         RefreshHeader();
                     }

@@ -154,7 +154,6 @@ HomConfig = {
     DanceEnabled = true,
     ASPD = 193,
     DancePhase = 0.4,
-    SkillThrottleMs = 90,
   },
 
   amistr = {
@@ -537,7 +536,6 @@ HomConfig = {
     DanceEnabled = true,
     ASPD = 190,
     DancePhase = 0.2,
-    SkillThrottleMs = 90,
   },
 
   -- 生命體 S：獨立設定；S 技能預設不自動施放。
@@ -575,7 +573,6 @@ HomConfig = {
     ASPD = 190,
     AttackThrottleMs = 0,
     DancePhase = 0.4,
-    SkillThrottleMs = 110,
     PlayerASPD = 190,
     DanceMinSP = 0,
     DanceActivationDelay = 500,
@@ -706,7 +703,6 @@ HomConfig = {
     ASPD = 190,
     AttackThrottleMs = 0,
     DancePhase = 0.4,
-    SkillThrottleMs = 110,
     PlayerASPD = 190,
     DanceMinSP = 0,
     DanceActivationDelay = 500,
@@ -837,7 +833,6 @@ HomConfig = {
     ASPD = 190,
     AttackThrottleMs = 0,
     DancePhase = 0.4,
-    SkillThrottleMs = 110,
     PlayerASPD = 190,
     DanceMinSP = 0,
     DanceActivationDelay = 500,
@@ -969,7 +964,6 @@ HomConfig = {
     ASPD = 190,
     AttackThrottleMs = 0,
     DancePhase = 0.4,
-    SkillThrottleMs = 110,
     PlayerASPD = 190,
     DanceMinSP = 0,
     DanceActivationDelay = 500,
@@ -1100,7 +1094,6 @@ HomConfig = {
     ASPD = 190,
     AttackThrottleMs = 0,
     DancePhase = 0.4,
-    SkillThrottleMs = 110,
     PlayerASPD = 190,
     DanceMinSP = 0,
     DanceActivationDelay = 500,

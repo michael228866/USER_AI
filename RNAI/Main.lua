@@ -59,7 +59,8 @@ FleeHP        = FleeHP or 30
 AttackPeriodMs   = AttackPeriodMs or 0
 AttackThrottleMs = AttackThrottleMs or 0
 DanceIntervalMs  = DanceIntervalMs or 0
-SkillThrottleMs  = SkillThrottleMs or 110
+-- Fixed on purpose: old configs may still hold SkillThrottleMs, which is ignored.
+local SKILL_GAP_MS = 110
 LastDanceTick    = LastDanceTick or 0
 DancePatternIdx  = DancePatternIdx or 1
 DanceDir         = (DanceDir == nil) and 1 or DanceDir
@@ -97,7 +98,7 @@ end
 
 -- 安全節流：普攻/施法
 local function CanAttackNow(now)  return (now-(LastAttackTick or 0)) >= (AttackThrottleMs or 200) end
-local function CanCastNow(now)    return (now-(LastSkillTick  or 0)) >= (SkillThrottleMs  or 110) end
+local function CanCastNow(now)    return (now-(LastSkillTick  or 0)) >= SKILL_GAP_MS end
 
 AI_MAIN_TRANSITION_UNTIL = AI_MAIN_TRANSITION_UNTIL or 0
 AI_MAIN_LAST_RESET_LOG = AI_MAIN_LAST_RESET_LOG or 0
@@ -734,7 +735,7 @@ function autoUseSkill(myId, ownerId, mobId, excludeWhen)
           cast = SafeSkillGround(myId, sk.lv, sk.id, x, y)
         end
         usedFlag = true
-        -- A cast blocked by SkillThrottleMs did not happen, so its delay does not start.
+        -- A cast blocked by SKILL_GAP_MS did not happen, so its delay does not start.
         if cast then
           sk.count = sk.count + 1
           if(sk.count >= sk.times)then sk.count = 0; sk.stemp = t end

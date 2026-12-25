@@ -10,17 +10,14 @@ internal sealed record SettingDefinition(
     internal bool IsBoolean => Key == "DanceEnabled";
     // Stored as exclude flags (1 = do not attack); the switch reads 'on = attack', so it shows the opposite of the value.
     internal bool Inverted => Key is "players" or "homunculus" or "mercenary";
-    internal bool AppliesTo(string type) => (type is "eira" or "bayeri" or "sera" or "dieter" or "eleanor") ? Key != "PlayerASPD" : (Key != "ASPD" &&
-        (Key != "SkillThrottleMs" || type is "lif" or "Vanilmirth"));
+    internal bool AppliesTo(string type) => (type is "eira" or "bayeri" or "sera" or "dieter" or "eleanor") ? Key != "PlayerASPD" : Key != "ASPD";
     // HomCfg.lua turns dancing on for config blocks without DanceEnabled.
     internal int? MissingValue => Key == "DanceEnabled" ? 1 : Key == "SkillOnlyMode" || Key == "DanceAlternate" ? 0 : null;
     internal bool InLegacyProfile => LegacyProfileKeys.Contains(Key);
     internal int Scale => Key == "DancePhase" ? 100 : 1;
-    // Lua keeps milliseconds; fields shown in seconds convert on display and input.
-    internal int UiScale => Scale * (Unit == "秒" ? 1000 : 1);
     private static readonly HashSet<string> LegacyProfileKeys = ["AttackMonstersEnabled", "CooperativeMode", "ContinuousAttackMode", "AutoCounterAttack", "FollowMode", "SentryMode", "players", "friends", "homunculus", "plants", "emperium", "priorityTargets", "smartAttackOrder", "RadiusAggr", "FollowDis", "SentryRadius", "PlayerASPD", "AttackTimeoutMs", "AltT_ToggleMode", "SkillMinSP"];
     internal string DisplayValue(int value) => Kind == SettingKind.Number
-        ? $"{value / (double)UiScale:0.###}{(Unit.Length == 0 ? "" : " " + Unit)}"
+        ? $"{value / (double)Scale:0.###}{(Unit.Length == 0 ? "" : " " + Unit)}"
         : value >= 0 && value < Choices.Length ? Choices[value] : value.ToString();
 }
 
@@ -97,7 +94,6 @@ internal static class SettingsCatalog
         ,new("SkillOnlyMode", "遠距技能模式", "開啟後不普攻、不跳舞，停在技能最遠距離一直放技能，不會貼近敵人。每種生命體獨立儲存。", "戰鬥行為", SettingKind.Toggle, 0, 1, "parameters", Choices: ["關閉", "開啟"])
         ,new("ASPD", "舞步 ASPD", "填生命體狀態視窗上的攻速。AI 依這個決定多久送一次攻擊；填太高會狂送攻擊指令，填太低會打得比較慢。", "移動與跟隨", SettingKind.Number, 0, 200, "parameters", Unit: "ASPD")
         ,new("DancePhase", "舞步比例（進階）", "有設「移動延遲」時這個設定沒有作用（目前所有生命體都有設）。只有移動延遲為 0 時，才用攻擊間隔 × 這個比例當作跳舞間隔。", "移動與跟隨", SettingKind.Number, 1, 49, "parameters")
-        ,new("SkillThrottleMs", "技能節流", "兩次自動施放技能之間至少隔多久。太小可能連發被伺服器擋下；建議 0.11 秒。", "技能管理", SettingKind.Number, 0, 60000, "parameters", Unit: "秒")
     ];
 
     internal static SettingDefinition Find(string key) => All.Single(x => x.Key == key);
