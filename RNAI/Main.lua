@@ -36,6 +36,9 @@ DanceEnabled  = (DanceEnabled ~= false)
 -- SkillOnlyMode 1: no normal attack or dancing; stay at skill range and cast.
 SkillOnlyMode = SkillOnlyMode or 0
 DanceAlternate = DanceAlternate or 0
+-- 1 = one hop per attack at the full ASPD rate (190 = 5/s); takes precedence over DanceAlternate.
+DanceFive = DanceFive or 0
+local AttackSentTick = -1
 ASPD          = ASPD or 190
 DancePhase    = DancePhase or 0.46
 DanceKeepRange= DanceKeepRange or 1
@@ -327,7 +330,14 @@ local function SafeAttack(myid,target)
       ResetBattleState("attack failed",now,AI_TRANSITION_PROTECT_MS or 8000)
       return false
     end
-    LastAttackTick=now
+    AttackSentTick=now
+    -- AI runs about every 140 ms, so a 200 ms throttle really waits 280. DanceFive carries the
+    -- lateness over (gaps of 140 and 280) so the average is the configured rate.
+    if DanceFive==1 and DanceEnabled and now-LastAttackTick<2*(AttackThrottleMs or 200) then
+      LastAttackTick=LastAttackTick+(AttackThrottleMs or 200)
+    else
+      LastAttackTick=now
+    end
     _EPS_AttackCount  = (_EPS_AttackCount or 0) + 1
     _eEPS_AttackCount = (_eEPS_AttackCount or 0) + 1
     return true
@@ -512,6 +522,14 @@ local function DoHopDance(myid, enemy)
   if not bx or not by then return false end
   local nx,ny = GetDanceCell(bx,by,enemy)
   if not nx or not ny then return false end
+  if DanceFive==1 then
+    -- Hop only on a tick that attacked, so moves never exceed two per hit and ignore MoveDelay.
+    if AttackSentTick~=GetTick() and not SafeAttack(myid, enemy) then return false end
+    pcall(Move, myid, nx, ny)
+    pcall(Move, myid, bx, by)
+    LastMovePacketTick=GetTick()
+    return true
+  end
   if DanceAlternate==1 then
     -- One step per interval between the base cell and a side cell, attacking from each;
     -- no instant step back, so the server sees every move and half the packets.

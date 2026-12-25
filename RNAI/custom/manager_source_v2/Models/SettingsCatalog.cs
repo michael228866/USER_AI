@@ -12,7 +12,7 @@ internal sealed record SettingDefinition(
     internal bool Inverted => Key is "players" or "homunculus" or "mercenary";
     internal bool AppliesTo(string type) => (type is "eira" or "bayeri" or "sera" or "dieter" or "eleanor") ? Key != "PlayerASPD" : Key != "ASPD";
     // HomCfg.lua turns dancing on for config blocks without DanceEnabled.
-    internal int? MissingValue => Key == "DanceEnabled" ? 1 : Key == "SkillOnlyMode" || Key == "DanceAlternate" ? 0 : null;
+    internal int? MissingValue => Key == "DanceEnabled" ? 1 : Key == "SkillOnlyMode" || Key == "DanceAlternate" || Key == "DanceFive" ? 0 : null;
     internal bool InLegacyProfile => LegacyProfileKeys.Contains(Key);
     internal int Scale => Key == "DancePhase" ? 100 : 1;
     private static readonly HashSet<string> LegacyProfileKeys = ["AttackMonstersEnabled", "CooperativeMode", "ContinuousAttackMode", "AutoCounterAttack", "FollowMode", "SentryMode", "players", "friends", "homunculus", "plants", "emperium", "priorityTargets", "smartAttackOrder", "RadiusAggr", "FollowDis", "SentryRadius", "PlayerASPD", "AttackTimeoutMs", "AltT_ToggleMode", "SkillMinSP"];
@@ -91,6 +91,7 @@ internal static class SettingsCatalog
         ,new("TemporarySkipDuration", "暫時跳過目標", "放棄一隻打不到的怪後，多久內不再選牠。同一隻怪再失敗會自動加倍（最多 8 倍），隔牆的怪就不會一直撞。建議 10000。", "戰鬥行為", SettingKind.Number, 0, 120000, "parameters", Unit: "毫秒")
         ,new("DanceEnabled", "跳舞攻擊", "開啟後用 Hop 舞步：跳出去、普攻、跳回來；關閉就站著打。每種生命體獨立儲存。", "移動與跟隨", SettingKind.Toggle, 0, 1, "parameters", Choices: ["關閉", "開啟"])
         ,new("DanceAlternate", "兩格來回跳法", "開啟後跳舞改成在怪物旁的兩格之間一步一步來回，每格都出手；不會瞬間跳回，動作較順、封包少一半。需先開「跳舞攻擊」。每種生命體獨立儲存。", "移動與跟隨", SettingKind.Toggle, 0, 1, "parameters", Choices: ["關閉", "開啟"])
+        ,new("DanceFive", "秒五跳法", "開啟後每打一下就原地或左右跳一下，照 ASPD 出手（填 190 就是每秒 5 下），不受「移動延遲」限制，比一般跳舞快。封包較多，會斷線就關掉。需先開「跳舞攻擊」；跟「兩格來回跳法」同時開時以這個為準。每種生命體獨立儲存。", "移動與跟隨", SettingKind.Toggle, 0, 1, "parameters", Choices: ["關閉", "開啟"])
         ,new("SkillOnlyMode", "遠距技能模式", "開啟後不普攻、不跳舞，停在技能最遠距離一直放技能，不會貼近敵人。每種生命體獨立儲存。", "戰鬥行為", SettingKind.Toggle, 0, 1, "parameters", Choices: ["關閉", "開啟"])
         ,new("ASPD", "舞步 ASPD", "填生命體狀態視窗上的攻速。AI 依這個決定多久送一次攻擊；填太高會狂送攻擊指令，填太低會打得比較慢。", "移動與跟隨", SettingKind.Number, 0, 200, "parameters", Unit: "ASPD")
         ,new("DancePhase", "舞步比例（進階）", "有設「移動延遲」時這個設定沒有作用（目前所有生命體都有設）。只有移動延遲為 0 時，才用攻擊間隔 × 這個比例當作跳舞間隔。", "移動與跟隨", SettingKind.Number, 1, 49, "parameters")
