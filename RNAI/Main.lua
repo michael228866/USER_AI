@@ -721,6 +721,35 @@ function SkillOnlyRange()
   return r
 end
 
+-- A teleport reloads the AI and a config edit reloads Skill, both clearing stemp, so the last
+-- cast times are kept in a file per owner and homunculus type.
+local function SkillTimesPath()
+  return "./AI/USER_AI/RNAI/skill_times_"..tostring(OwnerID).."_"..tostring(SafeGetV(V_HOMUNTYPE,MyID) or 0)..".txt"
+end
+
+local function SaveSkillTimes()
+  local fp=io.open(SkillTimesPath(),"w")
+  if not fp then return end
+  for _,sk in ipairs(Skill) do
+    if sk.id~=0 and sk.stemp>0 then fp:write(sk.id," ",sk.lv," ",sk.stemp,"\n") end
+  end
+  fp:close()
+end
+
+local function LoadSkillTimes(now)
+  local fp=io.open(SkillTimesPath(),"r")
+  if not fp then return end
+  local text=fp:read("*a")
+  fp:close()
+  for id,lv,t in string.gmatch(text,"(%d+) (%d+) (%d+)") do
+    local castTick=tonumber(t)
+    for _,sk in ipairs(Skill) do
+      -- A time in the future is from before the computer restarted.
+      if sk.id==tonumber(id) and sk.lv==tonumber(lv) and castTick<=now then sk.stemp=castTick end
+    end
+  end
+end
+
 function autoUseSkill(myId, ownerId, mobId, excludeWhen)
   local minRadius = 100
   local r = {
@@ -756,7 +785,10 @@ function autoUseSkill(myId, ownerId, mobId, excludeWhen)
         -- A cast blocked by SKILL_GAP_MS did not happen, so its delay does not start.
         if cast then
           sk.count = sk.count + 1
-          if(sk.count >= sk.times)then sk.count = 0; sk.stemp = t end
+          if(sk.count >= sk.times)then
+            sk.count = 0; sk.stemp = t
+            if sk.id~=0 then SaveSkillTimes() end
+          end
         end
       end
       if mobId > 0 and sk.chase == 1 and r[sk.target] > sk.range and minRadius > sk.range then
@@ -883,6 +915,7 @@ function AI(myid)
         end
       end
     end
+    LoadSkillTimes(currentTick)
     AI_Log("AI init step 1 done")
   end
 
