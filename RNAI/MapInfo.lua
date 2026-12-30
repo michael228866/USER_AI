@@ -213,7 +213,7 @@ local function is_mercenary_type(t)
   return type(t)=="number" and t>=6017 and t<=6046
 end
 
-local EMPERIUM=1288
+EMPERIUM=1288
 -- Castle guardians (archer, knight, soldier; WoE SE sword and bow) are never chosen;
 -- the AI only wastes time on them. A manual attack command still works.
 local GUARDIANS={[1285]=true,[1286]=true,[1287]=true,[1899]=true,[1900]=true}
@@ -234,7 +234,7 @@ local function monster_score(v,t,myid,oid,otar,mtar,d1,d2,radius)
   if mobType==EMPERIUM and exclude.emperium==0 then return -1 end
   local counter=AutoCounterAttack==1 and (v[2]==myid or v[2]==oid)
   if not counter then
-    if AttackMonstersEnabled==0 then return -1 end
+    if AttackMonstersEnabled==0 and mobType~=EMPERIUM then return -1 end
     if exclude.homunculus==1 and is_homunculus_type(mobType) then return -1 end
     if exclude.mercenary==1 and is_mercenary_type(mobType) then return -1 end
     if BlacklistOnly==1 and not (isBlacklisted and isBlacklisted(v[1])) then return -1 end
@@ -335,6 +335,20 @@ function RefreshData(myid,oid) --更新戰場情報
   if AI_CROWD_SAFE_MODE and #A >= (AI_CROWD_ACTOR_COUNT or 60) then
     clear_battle_scan()
     local playerTargets=collect_player_targets(A,myid,oid)
+    -- The crowd scan skips monsters, but a siege is exactly when the emperium matters.
+    for _,v in ipairs(A) do
+      if not is_player_id(v) and safe_getv(V_HOMUNTYPE,v)==EMPERIUM then
+        local d1,radius=anchor_dis(oid,v),SentryX and (SentryRadius or 13) or (RadiusAggr or 12)
+        local mob={v,0,0,RefreshKey}
+        mob[5]=monster_score(mob,t,myid,oid,safe_getv(V_TARGET,oid) or 0,safe_getv(V_TARGET,myid) or 0,d1,safe_obj_rect_dis(myid,v) or 999,radius)
+        if d1<=math.min(radius,14) and mob[5]>=0 and safe_getv(V_MOTION,v)~=MOTION_DEAD
+            and not (TargetSkipUntil and (TargetSkipUntil[v] or 0)>t) then
+          Mobs[v]=mob
+          if bestTarget==0 or mob[5]>Mobs[bestTarget][5] then bestTarget=v end
+        end
+        break
+      end
+    end
     AI_CROWD_SAFE_UNTIL=t+(AI_CROWD_SAFE_SKIP_MS or 8000)
     scan_log(t, "Crowd safe mode: actors=" .. tostring(#A) .. ", player_targets=" .. tostring(playerTargets) .. ", skip_ms=" .. tostring(AI_CROWD_SAFE_SKIP_MS or 8000))
     return

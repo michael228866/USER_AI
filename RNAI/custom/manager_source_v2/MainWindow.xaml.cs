@@ -1133,11 +1133,9 @@ public partial class MainWindow : Window
         if (session.IsDirty) { notice = "請先儲存或重設目前的修改，再切換模式。"; RefreshHeader(); return; }
         try
         {
-            var changes = new Dictionary<string, int> { ["players"] = on ? 0 : 1, ["friends"] = 1 };
-            foreach (var type in SettingsCatalog.Types)
-                LuaConfigService.Save(configPath, LuaConfigService.Open(configPath), type.Key, changes);
+            LuaConfigService.SaveWoeMode(configPath, on);
             session.ReloadFromDisk();
-            notice = on ? "已切換為城戰模式：會打玩家，不打好友。" : "已切換為一般模式：不打玩家。";
+            notice = on ? "城戰模式：打玩家、排除好友、打華麗金屬但不打其他怪、開啟遠距技能。" : "一般模式：不打玩家、允許打怪、關閉遠距技能。";
             RefreshHeader();
             RenderPage();
             if (on) DownloadSharedFriends();

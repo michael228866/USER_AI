@@ -34,6 +34,7 @@ AILoadTick=nil
 -- 這些會由 HomCfg.lua 覆蓋或給定
 DanceEnabled  = (DanceEnabled ~= false)
 -- SkillOnlyMode 1: no normal attack or dancing; stay at skill range and cast.
+-- The emperium is still attacked normally because it is immune to skills.
 SkillOnlyMode = SkillOnlyMode or 0
 DanceAlternate = DanceAlternate or 0
 -- 1 = one hop per attack at the full ASPD rate (190 = 5/s); takes precedence over DanceAlternate.
@@ -765,7 +766,7 @@ function autoUseSkill(myId, ownerId, mobId, excludeWhen)
   local sp = currentSP / maxsp * 100
   local usedFlag = false
   for i, sk in ipairs(Skill) do
-    if IsSkillAutoEnabled(sk) and not (sk.id==0 and SkillOnlyMode==1) and sk.when ~= excludeWhen and t - sk.stemp >= sk.delay and sk.sp[1] <= sp and sp <= sk.sp[2] and
+    if IsSkillAutoEnabled(sk) and not (sk.id==0 and SkillOnlyMode==1 and SafeGetV(V_HOMUNTYPE,mobId)~=EMPERIUM) and sk.when ~= excludeWhen and t - sk.stemp >= sk.delay and sk.sp[1] <= sp and sp <= sk.sp[2] and
        ((sk.minMobs or 0)<=1 or sk.target~=0 or not (sk.aoeR or SkillAoeRadius(sk.id,sk.lv)) or MobsNearTarget(targets[0],sk.aoeR or SkillAoeRadius(sk.id,sk.lv))>=sk.minMobs) and
        nOwnerEnemy >= sk.nOwnerEnemy and nMyEnemy >= sk.nMyEnemy and nRangeEnemy >= sk.nRangeEnemy and
        CanUseSkillOnTarget(sk, targets[sk.target]) and CanAutoCastBySP(sk,currentSP) then

@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json.Nodes;
 using System.Windows;
 using HomunculusManager.Models;
@@ -25,16 +25,20 @@ internal static class SelfTests
         try
         {
             File.WriteAllBytes(woePath, fixture.Bytes);
-            foreach (var type in SettingsCatalog.Types)
-                LuaConfigService.Save(woePath, LuaConfigService.Open(woePath), type.Key, new Dictionary<string, int> { ["players"] = 0, ["friends"] = 1 });
-            var woeDoc = LuaConfigService.Open(woePath);
-            Check(SettingsCatalog.Types.All(t =>
+            foreach (var on in new[] { true, false })
             {
-                var before = LuaConfigService.Read(fixture, t.Key);
-                var after = LuaConfigService.Read(woeDoc, t.Key);
-                return after["players"] == 0 && after["friends"] == 1 &&
-                       before.Where(x => x.Key is not "players" and not "friends").All(x => after[x.Key] == x.Value);
-            }), "城戰模式只改每種生命體的玩家與好友排除");
+                LuaConfigService.SaveWoeMode(woePath, on);
+                var doc = LuaConfigService.Open(woePath);
+                Check(SettingsCatalog.Types.All(t =>
+                {
+                    var before = LuaConfigService.Read(fixture, t.Key);
+                    var after = LuaConfigService.Read(doc, t.Key);
+                    return after["players"] == (on ? 0 : 1) && after["friends"] == 1 &&
+                           after["AttackMonstersEnabled"] == (on ? 0 : 1) && after["SkillOnlyMode"] == (on ? 1 : 0) && after["emperium"] == 1 &&
+                           before.Where(x => x.Key is not ("players" or "friends" or "AttackMonstersEnabled" or "SkillOnlyMode" or "emperium"))
+                                 .All(x => after[x.Key] == x.Value);
+                }), on ? "城戰模式停用主動打怪並開啟遠距技能" : "一般模式允許打怪並關閉遠距技能");
+            }
         }
         finally { File.Delete(woePath); }
         var profilesFixture = Path.Combine(Path.GetDirectoryName(fixturePath)!, "manager_profiles.json");

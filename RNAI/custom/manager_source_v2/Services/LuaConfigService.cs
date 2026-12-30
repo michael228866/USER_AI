@@ -90,12 +90,31 @@ internal static class LuaConfigService
     internal static byte[] SavedPreamble(ConfigDocument document) =>
         document.Encoding is UTF8Encoding ? [] : document.Preamble;
 
+    internal static void SaveWoeMode(string path, bool on)
+    {
+        var changes = new Dictionary<string, int>
+        {
+            ["players"] = on ? 0 : 1,
+            ["friends"] = 1,
+            ["AttackMonstersEnabled"] = on ? 0 : 1,
+            ["SkillOnlyMode"] = on ? 1 : 0
+        };
+        if (on) changes["emperium"] = 1;
+        var original = Open(path);
+        var updated = original.Text;
+        foreach (var type in SettingsCatalog.Types)
+            updated = Update(updated, type.Key, changes);
+        SaveText(path, original, updated);
+    }
+
     internal static ConfigDocument Save(string path, ConfigDocument original, string type, IReadOnlyDictionary<string, int> changes)
+        => SaveText(path, original, Update(original.Text, type, changes));
+
+    private static ConfigDocument SaveText(string path, ConfigDocument original, string updated)
     {
         var current = File.ReadAllBytes(path);
         if (!current.AsSpan().SequenceEqual(original.Bytes))
             throw new IOException("設定檔已被其他程式修改。請重新載入後再儲存。");
-        var updated = Update(original.Text, type, changes);
         if (updated == original.Text) return original;
         var preamble = SavedPreamble(original);
         var bytes = preamble.Concat(original.Encoding.GetBytes(updated)).ToArray();
