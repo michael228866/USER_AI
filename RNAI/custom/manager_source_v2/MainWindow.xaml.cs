@@ -302,10 +302,11 @@ public partial class MainWindow : Window
         ResetButton.IsEnabled = session.IsDirty;
         SaveButton.IsEnabled = session.IsDirty || ListsDirty;
         // Read from the saved file so unsaved edits do not change the shown mode.
-        var players = SettingsCatalog.Types.Select(t => LuaConfigService.Read(session.Document, t.Key).GetValueOrDefault("players", 1)).Distinct().ToList();
-        ModeText.Text = players.Count > 1 ? "目前：各生命體不同" : players[0] == 0 ? "目前：城戰模式" : "目前：一般模式";
-        WoeModeButton.Background = players.SequenceEqual([0]) ? Brush("#8B5CF6") : Control;
-        NormalModeButton.Background = players.SequenceEqual([1]) ? Brush("#8B5CF6") : Control;
+        var woe = LuaConfigService.IsWoeMode(session.Document, true);
+        var normal = LuaConfigService.IsWoeMode(session.Document, false);
+        ModeText.Text = woe ? "目前：城戰模式" : normal ? "目前：一般模式" : "目前：自訂（按左邊按鈕套用模式）";
+        WoeModeButton.Background = woe ? Brush("#8B5CF6") : Control;
+        NormalModeButton.Background = normal ? Brush("#8B5CF6") : Control;
     }
 
     private void WoeModeButton_Click(object sender, RoutedEventArgs e) => ApplyWoeMode(true);
@@ -1135,7 +1136,7 @@ public partial class MainWindow : Window
         {
             LuaConfigService.SaveWoeMode(configPath, on);
             session.ReloadFromDisk();
-            notice = on ? "城戰模式：打玩家、排除好友、打華麗金屬但不打其他怪、開啟遠距技能。" : "一般模式：不打玩家、允許打怪、關閉遠距技能。";
+            notice = on ? "城戰模式：打玩家、排除好友、打華麗金屬但不打其他怪、開啟遠距技能與哨戒。" : "一般模式：不打玩家、允許打怪、關閉遠距技能與哨戒。";
             RefreshHeader();
             RenderPage();
             if (on) DownloadSharedFriends();

@@ -29,15 +29,18 @@ internal static class SelfTests
             {
                 LuaConfigService.SaveWoeMode(woePath, on);
                 var doc = LuaConfigService.Open(woePath);
+                Check(LuaConfigService.IsWoeMode(doc, on) && !LuaConfigService.IsWoeMode(doc, !on), "模式顯示與套用的設定一致");
+                var partial = doc with { Text = LuaConfigService.Update(doc.Text, "sera", new Dictionary<string, int> { ["SkillOnlyMode"] = on ? 0 : 1 }) };
+                Check(!LuaConfigService.IsWoeMode(partial, on), "只套用一部分時不顯示為該模式");
                 Check(SettingsCatalog.Types.All(t =>
                 {
                     var before = LuaConfigService.Read(fixture, t.Key);
                     var after = LuaConfigService.Read(doc, t.Key);
                     return after["players"] == (on ? 0 : 1) && after["friends"] == 1 &&
-                           after["AttackMonstersEnabled"] == (on ? 0 : 1) && after["SkillOnlyMode"] == (on ? 1 : 0) && after["emperium"] == 1 &&
-                           before.Where(x => x.Key is not ("players" or "friends" or "AttackMonstersEnabled" or "SkillOnlyMode" or "emperium"))
+                           after["AttackMonstersEnabled"] == (on ? 0 : 1) && after["SkillOnlyMode"] == (on ? 1 : 0) && after["SentryMode"] == (on ? 1 : 0) && after["emperium"] == 1 &&
+                           before.Where(x => x.Key is not ("players" or "friends" or "AttackMonstersEnabled" or "SkillOnlyMode" or "SentryMode" or "emperium"))
                                  .All(x => after[x.Key] == x.Value);
-                }), on ? "城戰模式停用主動打怪並開啟遠距技能" : "一般模式允許打怪並關閉遠距技能");
+                }), on ? "城戰模式停用主動打怪並開啟遠距技能與哨戒" : "一般模式允許打怪並關閉遠距技能與哨戒");
             }
         }
         finally { File.Delete(woePath); }

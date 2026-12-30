@@ -90,16 +90,29 @@ internal static class LuaConfigService
     internal static byte[] SavedPreamble(ConfigDocument document) =>
         document.Encoding is UTF8Encoding ? [] : document.Preamble;
 
-    internal static void SaveWoeMode(string path, bool on)
+    private static Dictionary<string, int> WoeSettings(bool on)
     {
         var changes = new Dictionary<string, int>
         {
             ["players"] = on ? 0 : 1,
             ["friends"] = 1,
             ["AttackMonstersEnabled"] = on ? 0 : 1,
-            ["SkillOnlyMode"] = on ? 1 : 0
+            ["SkillOnlyMode"] = on ? 1 : 0,
+            ["SentryMode"] = on ? 1 : 0
         };
         if (on) changes["emperium"] = 1;
+        return changes;
+    }
+
+    internal static bool IsWoeMode(ConfigDocument document, bool on) => SettingsCatalog.Types.All(type =>
+    {
+        var values = Read(document, type.Key);
+        return WoeSettings(on).All(x => values[x.Key] == x.Value);
+    });
+
+    internal static void SaveWoeMode(string path, bool on)
+    {
+        var changes = WoeSettings(on);
         var original = Open(path);
         var updated = original.Text;
         foreach (var type in SettingsCatalog.Types)
